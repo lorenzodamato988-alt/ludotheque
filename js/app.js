@@ -7,6 +7,7 @@ import { addMenu } from './add.js';
 import { exportCsv, exportJson, saveFile, parseCsv, rowsToGames, jsonToGames } from './io.js';
 import { IMAGE_TYPES, RELAY, relayReady } from './ss.js';
 import './edit.js';
+import { Intro, playIntro } from './intro.js';
 import './sets.js';
 
 export const VERSION = '1.0 (web)';
@@ -193,6 +194,10 @@ registerView('settings', async (_, main) => {
     <div class="section">🎨 Apparence</div>
     <div class="card"><p class="muted small">10 thèmes, les mêmes que dans l'appli Android.</p><div class="chips" style="flex-wrap:wrap">${THEMES.map(([k, l]) => `<button class="chip ${k === theme ? 'on' : ''}" data-th="${k}">${l}</button>`).join('')}</div>
       <label class="check"><input type="checkbox" id="hide" ${hidePrices() ? 'checked' : ''}> 🙈 Cacher les prix et la valeur de la collection</label></div>
+    <div class="section">🎬 Démarrage</div>
+    <div class="card"><label class="check"><input type="checkbox" id="introOn" ${Intro.on() ? 'checked' : ''}> 🎬 Animation au démarrage</label>
+      <label class="check"><input type="checkbox" id="introSound" ${Intro.sound() ? 'checked' : ''}> 🔊 Son de l'animation</label>
+      <p class="muted small">Sur iPhone, Safari coupe le son au démarrage d'une page : l'animation y est muette.</p></div>
     <div class="section">🖼️ Jaquettes (ScreenScraper)</div>
     <div class="card"><label class="f">Image préférée pour les nouveaux jeux</label>
       <select class="t" id="imgType">${IMAGE_TYPES.map(([t, l]) => `<option value="${t}" ${t === Settings.get('image_type', 'box-2D') ? 'selected' : ''}>${l}</option>`).join('')}</select>
@@ -215,6 +220,8 @@ registerView('settings', async (_, main) => {
   const $ = id => main.querySelector('#' + id);
   main.querySelectorAll('[data-th]').forEach(b => { b.onclick = () => { Settings.set('theme', b.dataset.th); applyTheme(); refresh(); }; });
   $('hide').onchange = e => { Settings.set('hide_prices', e.target.checked); };
+  $('introOn').onchange = e => { Settings.set('intro_on', e.target.checked); };
+  $('introSound').onchange = e => { Settings.set('intro_sound', e.target.checked); };
   $('imgType').onchange = e => { Settings.set('image_type', e.target.value); toast('Enregistré'); };
   $('ssSave').onclick = () => { Settings.set('ss_user', $('ssu').value.trim()); Settings.set('ss_pwd', $('ssp').value); toast('Compte enregistré dans ce téléphone ✅'); };
   $('json').onclick = () => saveFile(`ma-ludotheque-${new Date().toISOString().slice(0, 10)}.json`, exportJson(), 'application/json');
@@ -250,6 +257,7 @@ const HELP = [
   ['📋 Full sets', ['29 consoles avec la liste complète des jeux et leur cote.', 'Les jeux de ta collection sont reconnus tout seuls. + = je l\'ai, ♡ = je le veux.']],
   ['🔁 Doubles et partage', ['Quand tu ajoutes un 2ᵉ exemplaire, il est coché « À échanger » tout seul.', 'Partage ta liste de doubles ou de souhaits sur Messenger, Facebook, WhatsApp…']],
   ['🎨 Thèmes', ['Réglages → Apparence : 10 thèmes, comme sur Android : Néon, Borne d\'arcade, Pixel aventure, Clair, Noir, Pastel kawaii, Girly dark, Sakura, Bleu 16 bits et Vert X.', 'La Borne d\'arcade transforme l\'accueil : titre en fronton lumineux et gros bouton rond.']],
+  ['🎬 Animation', ['Au démarrage, l\'animation Ma Ludothèque se lance (la longue la 1re fois, la courte ensuite). Touche l\'écran pour la passer.', 'Réglages → Démarrage : tu peux l\'enlever ou couper le son. Sur iPhone, elle est toujours muette.']],
   ['💾 Sauvegarde', ['Réglages → Sauvegarde complète (.json) : à garder dans Fichiers ou iCloud Drive.', 'Le même fichier s\'importe dans l\'appli Android, et inversement. Les photos ne suivent pas : retrouve-les avec 🔍 Jaquette.']],
   ['💶 Cotes', ['Cote indicative – vérifie sur eBay ou PriceCharting avant d\'acheter ou de vendre.']],
 ];
@@ -261,6 +269,7 @@ registerView('help', async (_, main) => {
 // ---------- Démarrage ----------
 async function boot() {
   applyTheme();
+  playIntro();
   const main = document.getElementById('main');
   main.innerHTML = padLoader();
   try { await store.load(); } catch (e) { main.innerHTML = '<div class="card">⚠️ Impossible d\'ouvrir le stockage du navigateur (navigation privée ?).</div>'; return; }

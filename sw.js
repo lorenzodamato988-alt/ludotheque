@@ -1,11 +1,11 @@
 // Fonctionnement hors ligne : l'appli et ses données restent dans le téléphone.
 // Pages et code : internet d'abord (pour recevoir les mises à jour), sinon la copie gardée.
 // Données (codes, full sets, catalogues) : la copie gardée d'abord.
-const VERSION = 'ludo-web-3';
+const VERSION = 'ludo-web-4';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/add.js', 'js/data.js', 'js/db.js', 'js/edit.js', 'js/io.js', 'js/scan.js', 'js/sets.js',
-  'js/ss.js', 'js/store.js', 'js/ui.js', 'js/util.js', 'lib/zxing.min.js',
+  'js/ss.js', 'js/intro.js', 'js/store.js', 'js/ui.js', 'js/util.js', 'lib/zxing.min.js',
   'img/bg_borne.jpg', 'img/bg_pixel.png', 'img/bg_kawaii.jpg', 'img/bg_girly_dark.jpg', 'img/bg_sakura.jpg',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-32.png',
   'data/catalog.json', 'data/codes.tsv',
@@ -54,6 +54,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return; // relais, images : internet seulement
+  if (url.pathname.includes('/video/')) return; // vidéos : Safari les lit par morceaux, on laisse faire le navigateur
   const isData = url.pathname.includes('/data/') || url.pathname.includes('/icons/') || url.pathname.includes('/img/') || url.pathname.includes('/lib/');
   if (isData) {
     e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(r => {

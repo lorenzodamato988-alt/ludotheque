@@ -1,7 +1,7 @@
 // Fonctionnement hors ligne : l'appli et ses données restent dans le téléphone.
 // Pages et code : internet d'abord (pour recevoir les mises à jour), sinon la copie gardée.
 // Données (codes, full sets, catalogues) : la copie gardée d'abord.
-const VERSION = 'ludo-web-4';
+const VERSION = 'ludo-web-5';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/add.js', 'js/data.js', 'js/db.js', 'js/edit.js', 'js/io.js', 'js/scan.js', 'js/sets.js',

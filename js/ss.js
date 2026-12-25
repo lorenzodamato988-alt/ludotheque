@@ -56,6 +56,8 @@ export function mediaUrl(hit, type, region = '', thumb = false) {
   if (thumb) { const u = new URL(p); u.searchParams.set('maxwidth', '200'); p = u.toString(); }
   return RELAY + '/media?p=' + encodeURIComponent(p);
 }
+/** Notice (PDF) du jeu, si ScreenScraper l'a. */
+export const manualUrl = (hit, region) => mediaUrl(hit, 'manuel', region);
 export const imageTypesOf = hit => IMAGE_TYPES.filter(([t]) => hit.medias.some(m => m.type === t));
 export const preferredUrl = (hit, region) => mediaUrl(hit, Settings.get('image_type', 'box-2D'), region) || mediaUrl(hit, 'box-2D', region);
 

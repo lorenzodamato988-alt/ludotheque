@@ -12,7 +12,7 @@ export function playIntro() {
   const full = !Settings.get('intro_seen', false);
   const ov = document.createElement('div');
   ov.id = 'intro';
-  ov.innerHTML = `<video playsinline webkit-playsinline preload="auto" src="video/intro_${full ? 'long' : 'short'}.mp4"></video>`;
+  ov.innerHTML = `<video playsinline webkit-playsinline preload="auto" disablepictureinpicture disableremoteplayback controlslist="nodownload nofullscreen noremoteplayback" src="video/intro_${full ? 'long' : 'short'}.mp4"></video>`;
   document.body.appendChild(ov);
   const v = ov.querySelector('video');
   let done = false;

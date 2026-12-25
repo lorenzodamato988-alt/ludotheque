@@ -338,3 +338,4 @@ video.scan { width: 100%; border-radius: 14px; background: #000; aspect-ratio: 3
   transition: opacity .35s ease; cursor: pointer; }
 #intro.out { opacity: 0; pointer-events: none; }
 #intro video { width: 100%; height: 100%; object-fit: contain; background: #120529; }
+a.menu-btn { color: inherit; text-decoration: none; }

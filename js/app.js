@@ -255,6 +255,7 @@ const HELP = [
   ['🏷️ Code de l\'étiquette', ['85 000 codes dans l\'appli, sans internet.', 'Code inconnu : choisis la console puis le jeu dans le full set, l\'appli retient le code pour la prochaine fois.']],
   ['📦 États', ['Pour les jeux, note la boîte, la notice et la cartouche/disque : l\'état général se remplit tout seul.', '🔩 Coche « Steelbook » pour les boîtiers métal.']],
   ['📋 Full sets', ['29 consoles avec la liste complète des jeux et leur cote.', 'Les jeux de ta collection sont reconnus tout seuls. + = je l\'ai, ♡ = je le veux.']],
+  ['📖 Notice', ['Dans la fiche d\'un jeu, touche 📖 Notice : si ScreenScraper a le livret du jeu, tu peux l\'ouvrir ou l\'enregistrer (PDF).', 'La notice n\'est pas gardée dans l\'appli : elle est téléchargée à chaque fois.']],
   ['🔁 Doubles et partage', ['Quand tu ajoutes un 2ᵉ exemplaire, il est coché « À échanger » tout seul.', 'Partage ta liste de doubles ou de souhaits sur Messenger, Facebook, WhatsApp…']],
   ['🎨 Thèmes', ['Réglages → Apparence : 10 thèmes, comme sur Android : Néon, Borne d\'arcade, Pixel aventure, Clair, Noir, Pastel kawaii, Girly dark, Sakura, Bleu 16 bits et Vert X.', 'La Borne d\'arcade transforme l\'accueil : titre en fronton lumineux et gros bouton rond.']],
   ['🎬 Animation', ['Au démarrage, l\'animation Ma Ludothèque se lance (la longue la 1re fois, la courte ensuite). Touche l\'écran pour la passer.', 'Réglages → Démarrage : tu peux l\'enlever ou couper le son. Sur iPhone, elle est toujours muette.']],

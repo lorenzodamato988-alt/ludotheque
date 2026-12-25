@@ -7,7 +7,7 @@ import { store, storeCover, coverSrc, alreadyOwned, hidePrices, dropCover } from
 import { DB } from './db.js';
 import { registerView, setBar, back, backOutOfAdd, sheet, ask } from './ui.js';
 import { allPlatforms, setForPlatform, matchSet, setRef } from './data.js';
-import { findHit, preferredUrl, imageTypesOf, mediaUrl, fetchBlob, systemFor, relayReady } from './ss.js';
+import { findHit, preferredUrl, imageTypesOf, mediaUrl, manualUrl, fetchBlob, systemFor, relayReady } from './ss.js';
 
 const opt = (list, val, empty = '—') => `<option value="">${empty}</option>` +
   list.map(v => `<option ${v === val ? 'selected' : ''}>${esc(v)}</option>`).join('') +
@@ -33,6 +33,7 @@ registerView('edit', async (params, main) => {
         <button class="btn ghost" id="auto">🔍 Jaquette</button>
         <button class="btn ghost" id="pick">🖼️ Choisir l'image</button>
         <button class="btn ghost" id="rm" title="Enlever l'image">🗑️</button>
+        <button class="btn ghost" id="manualBtn">📖 Notice</button>
       </div>
     </div>
     <div class="card">
@@ -140,6 +141,21 @@ registerView('edit', async (params, main) => {
     }));
   };
 
+  // Notice du jeu (PDF de ScreenScraper, par le relais) : rien n'est gardé dans le téléphone
+  $('manualBtn').onclick = async () => {
+    const q = checkSS(); if (!q) return;
+    $('manualBtn').disabled = true; toast('Recherche de la notice…');
+    try {
+      const hit = await findHit(q.title, q.platform);
+      const url = manualUrl(hit, $('region').value);
+      if (!url) throw new Error('ScreenScraper n\'a pas la notice de ce jeu.');
+      const blob = await fetchBlob(url);
+      const pdf = blob.type === 'application/pdf' ? blob : new Blob([blob], { type: 'application/pdf' });
+      showManual(pdf, q.title);
+    } catch (e) { toast(e.message); }
+    $('manualBtn').disabled = false;
+  };
+
   $('save').onclick = async () => {
     const title = $('title').value.trim();
     if (!title) { toast('Le titre est obligatoire.'); return; }
@@ -178,6 +194,22 @@ registerView('edit', async (params, main) => {
     };
   }
 });
+
+/** Fenêtre pour ouvrir ou enregistrer la notice (un toucher est nécessaire pour l'ouvrir sur iPhone). */
+function showManual(pdf, title) {
+  const t = document.getElementById('toast'); if (t) t.classList.remove('show');
+  const url = URL.createObjectURL(pdf);
+  const name = 'Notice ' + title.replace(/[^\p{L}\p{N} _.-]/gu, '').trim() + '.pdf';
+  const file = new File([pdf], name, { type: 'application/pdf' });
+  const canShare = navigator.canShare && navigator.canShare({ files: [file] });
+  sheet(`<h2>📖 Notice trouvée</h2><p class="muted small">${esc(title)} · ${(pdf.size / 1048576).toFixed(1).replace('.', ',')} Mo</p>
+    <a class="menu-btn" id="open" href="${url}" target="_blank" rel="noopener"><span class="e">📖</span>Ouvrir la notice</a>
+    ${canShare ? '<button class="menu-btn" id="share"><span class="e">💾</span>Enregistrer ou partager</button>' : `<a class="menu-btn" href="${url}" download="${esc(name)}"><span class="e">💾</span>Télécharger</a>`}`,
+  el => {
+    const sh = el.querySelector('#share');
+    if (sh) sh.onclick = async () => { try { await navigator.share({ files: [file], title: name }); } catch (e) { /* annulé */ } };
+  });
+}
 
 /** Jaquette trouvée en arrière-plan après un ajout (comme dans l'appli Android). */
 export async function autoCover(g) {

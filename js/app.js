@@ -10,8 +10,18 @@ import './edit.js';
 import './sets.js';
 
 export const VERSION = '1.0 (web)';
-const THEMES = [['neon', '💜 Néon'], ['clair', '☀️ Clair'], ['noir', '🖤 Noir'], ['bleu16', '💙 Bleu 16 bits'], ['vertx', '💚 Vert X']];
-const applyTheme = () => { document.documentElement.dataset.theme = Settings.get('theme', 'neon'); };
+// Les 10 thèmes de l'appli Android (mêmes noms, couleurs et images)
+const THEMES = [['neon', '💜 Néon'], ['borne', "🕹️ Borne d'arcade"], ['pixel', '🌄 Pixel aventure'], ['clair', '☀️ Clair'],
+  ['noir', '🌙 Noir'], ['kawaii', '🌸 Pastel kawaii'], ['girly_dark', '🖤 Girly dark'], ['sakura', '🌺 Sakura'],
+  ['bleu16', '💙 Bleu 16 bits'], ['vertx', '💚 Vert X']];
+const applyTheme = () => {
+  let t = Settings.get('theme', 'neon');
+  if (!THEMES.some(([k]) => k === t)) t = 'neon';
+  document.documentElement.dataset.theme = t;
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue('--fab').trim() || '#120529';
+};
+const isArcade = () => document.documentElement.dataset.theme === 'borne';
 
 const NO_PLATFORM = 'Sans console';
 const sum = list => list.reduce((a, g) => a + (priceValue(g.price) || 0), 0);
@@ -21,7 +31,7 @@ const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.
 
 // ---------- Accueil ----------
 registerView('home', async ({ wish = false }, main) => {
-  setBar('<span class="logo">🎮 Ma Ludothèque</span>', [
+  setBar(isArcade() ? '<span class="marquee">🕹️ LUDO</span>' : '<span class="logo">🎮 Ma Ludothèque</span>', [
     { icon: '🔁', label: 'Mes doubles', on: () => go('trades') },
     { icon: '📋', label: 'Full sets', on: () => go('sets') },
     { icon: '⚙️', label: 'Réglages', on: () => go('settings') },
@@ -181,7 +191,7 @@ registerView('settings', async (_, main) => {
   const theme = Settings.get('theme', 'neon');
   main.innerHTML = `
     <div class="section">🎨 Apparence</div>
-    <div class="card"><div class="chips" style="flex-wrap:wrap">${THEMES.map(([k, l]) => `<button class="chip ${k === theme ? 'on' : ''}" data-th="${k}">${l}</button>`).join('')}</div>
+    <div class="card"><p class="muted small">10 thèmes, les mêmes que dans l'appli Android.</p><div class="chips" style="flex-wrap:wrap">${THEMES.map(([k, l]) => `<button class="chip ${k === theme ? 'on' : ''}" data-th="${k}">${l}</button>`).join('')}</div>
       <label class="check"><input type="checkbox" id="hide" ${hidePrices() ? 'checked' : ''}> 🙈 Cacher les prix et la valeur de la collection</label></div>
     <div class="section">🖼️ Jaquettes (ScreenScraper)</div>
     <div class="card"><label class="f">Image préférée pour les nouveaux jeux</label>
@@ -239,6 +249,7 @@ const HELP = [
   ['📦 États', ['Pour les jeux, note la boîte, la notice et la cartouche/disque : l\'état général se remplit tout seul.', '🔩 Coche « Steelbook » pour les boîtiers métal.']],
   ['📋 Full sets', ['29 consoles avec la liste complète des jeux et leur cote.', 'Les jeux de ta collection sont reconnus tout seuls. + = je l\'ai, ♡ = je le veux.']],
   ['🔁 Doubles et partage', ['Quand tu ajoutes un 2ᵉ exemplaire, il est coché « À échanger » tout seul.', 'Partage ta liste de doubles ou de souhaits sur Messenger, Facebook, WhatsApp…']],
+  ['🎨 Thèmes', ['Réglages → Apparence : 10 thèmes, comme sur Android : Néon, Borne d\'arcade, Pixel aventure, Clair, Noir, Pastel kawaii, Girly dark, Sakura, Bleu 16 bits et Vert X.', 'La Borne d\'arcade transforme l\'accueil : titre en fronton lumineux et gros bouton rond.']],
   ['💾 Sauvegarde', ['Réglages → Sauvegarde complète (.json) : à garder dans Fichiers ou iCloud Drive.', 'Le même fichier s\'importe dans l\'appli Android, et inversement. Les photos ne suivent pas : retrouve-les avec 🔍 Jaquette.']],
   ['💶 Cotes', ['Cote indicative – vérifie sur eBay ou PriceCharting avant d\'acheter ou de vendre.']],
 ];

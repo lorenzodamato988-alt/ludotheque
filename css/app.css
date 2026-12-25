@@ -1,23 +1,206 @@
 /* Ma Ludothèque — version web / iPhone. Les couleurs viennent du thème choisi (variables). */
-:root {
-  --bg1: #1a0b3a; --bg2: #0b0620; --panel: rgba(22, 14, 52, .92); --text: #f3eeff; --muted: #b9acd9;
-  --a1: #00e5ff; --a2: #ff2bd6; --a3: #76ff03; --line: linear-gradient(90deg, #00e5ff, #ff2bd6);
-  --chip: rgba(255, 255, 255, .08); --field: rgba(255, 255, 255, .06); --danger: #ff5370;
-  --radius: 14px;
+:root { --danger: #ff5370; --radius: 14px; }
+:root, :root[data-theme="neon"] {
+  --bgs: linear-gradient(180deg, #1A0B33, #0A0A18, #050510);
+  --bgimg: none;
+  --panel: rgba(21, 21, 46, 0.92);
+  --text: #E8E8FF;
+  --muted: #B4B4DC;
+  --a1: #00E5FF;
+  --a2: #FF2BD6;
+  --a3: #76FF03;
+  --border: linear-gradient(90deg, #00E5FF, #8A2BE2, #FF2BD6);
+  --line: linear-gradient(90deg, #00E5FF, #8A2BE2, #FF2BD6);
+  --tab: linear-gradient(90deg, #00E5FF, #8A2BE2, #FF2BD6);
+  --ontab: #000;
+  --fab: #00E5FF;
+  --onfab: #000;
+  --chip: rgba(255, 255, 255, .08);
+  --field: rgba(255, 255, 255, .06);
   color-scheme: dark;
 }
-:root[data-theme="clair"] { --bg1: #eef1ff; --bg2: #ffffff; --panel: rgba(255,255,255,.96); --text: #1c1838; --muted: #5d5880; --a1: #5b3df5; --a2: #e0218a; --a3: #11845b; --line: linear-gradient(90deg, #5b3df5, #e0218a); --chip: rgba(30, 20, 80, .07); --field: rgba(30, 20, 80, .05); color-scheme: light; }
-:root[data-theme="noir"] { --bg1: #111; --bg2: #000; --panel: rgba(24,24,24,.96); --text: #f2f2f2; --muted: #aaa; --a1: #e0e0e0; --a2: #ff4d4d; --a3: #7cd67c; --line: linear-gradient(90deg, #888, #eee); }
-:root[data-theme="bleu16"] { --bg1: #123b8c; --bg2: #050e26; --panel: rgba(14, 33, 82, .94); --text: #eaf2ff; --muted: #a9c1e8; --a1: #4fa3ff; --a2: #ffffff; --a3: #7fe3ff; --line: linear-gradient(90deg, #1a5dc8, #4fa3ff, #fff); }
-:root[data-theme="vertx"] { --bg1: #123a12; --bg2: #050805; --panel: rgba(20, 28, 20, .95); --text: #f2f7f2; --muted: #b0c4b0; --a1: #6ce04a; --a2: #ffffff; --a3: #a6f28c; --line: linear-gradient(90deg, #107c10, #6ce04a, #fff); }
+:root[data-theme="borne"] {
+  --bgs: linear-gradient(180deg, #120014, #07000A, #000000);
+  --bgimg: url('../img/bg_borne.jpg');
+  --panel: rgba(16, 16, 24, 0.86);
+  --text: #F0F0F0;
+  --muted: #C9C9D6;
+  --a1: #FFD400;
+  --a2: #C8414F;
+  --a3: #8BD17C;
+  --border: linear-gradient(90deg, #C8414F, #3A3A52);
+  --line: linear-gradient(90deg, #C8414F, #3A3A52);
+  --tab: linear-gradient(90deg, #C8414F, #C8414F);
+  --ontab: #fff;
+  --fab: #C8414F;
+  --onfab: #fff;
+  --chip: rgba(255, 255, 255, .08);
+  --field: rgba(255, 255, 255, .06);
+  color-scheme: dark;
+}
+:root[data-theme="pixel"] {
+  --bgs: linear-gradient(180deg, #4A96FF, #AADEFF);
+  --bgimg: url('../img/bg_pixel.png');
+  --panel: rgba(255, 255, 255, 0.86);
+  --text: #1D2B53;
+  --muted: #3D4A72;
+  --a1: #1D2B53;
+  --a2: #D62828;
+  --a3: #2E9E4F;
+  --border: linear-gradient(90deg, #1D2B53, #1D2B53);
+  --line: linear-gradient(90deg, #1D2B53, #1D2B53);
+  --tab: linear-gradient(90deg, #D62828, #D62828);
+  --ontab: #fff;
+  --fab: #FFCC00;
+  --onfab: #1D2B53;
+  --chip: rgba(30, 20, 60, .07);
+  --field: rgba(30, 20, 60, .04);
+  color-scheme: light;
+}
+:root[data-theme="clair"] {
+  --bgs: linear-gradient(180deg, #F3F5FA, #EEF1F8);
+  --bgimg: none;
+  --panel: rgba(255, 255, 255, 0.97);
+  --text: #111827;
+  --muted: #6B7280;
+  --a1: #2B59FF;
+  --a2: #1F2937;
+  --a3: #16A34A;
+  --border: linear-gradient(90deg, #DFE3EE, #DFE3EE);
+  --line: linear-gradient(90deg, #DFE3EE, #DFE3EE);
+  --tab: linear-gradient(90deg, #2B59FF, #2B59FF);
+  --ontab: #fff;
+  --fab: #2B59FF;
+  --onfab: #fff;
+  --chip: rgba(30, 20, 60, .07);
+  --field: rgba(30, 20, 60, .04);
+  color-scheme: light;
+}
+:root[data-theme="noir"] {
+  --bgs: linear-gradient(180deg, #0C0C0E, #0C0C0E);
+  --bgimg: none;
+  --panel: rgba(24, 25, 29, 0.92);
+  --text: #E8E8EA;
+  --muted: #9A9CA4;
+  --a1: #E8E8EA;
+  --a2: #3D8BFF;
+  --a3: #4ADE80;
+  --border: linear-gradient(90deg, #2F3138, #2F3138);
+  --line: linear-gradient(90deg, #2F3138, #2F3138);
+  --tab: linear-gradient(90deg, #3D8BFF, #3D8BFF);
+  --ontab: #fff;
+  --fab: #3D8BFF;
+  --onfab: #fff;
+  --chip: rgba(255, 255, 255, .08);
+  --field: rgba(255, 255, 255, .06);
+  color-scheme: dark;
+}
+:root[data-theme="kawaii"] {
+  --bgs: linear-gradient(180deg, #FFE6F1, #F6E6FF, #E5F6F1);
+  --bgimg: url('../img/bg_kawaii.jpg');
+  --panel: rgba(255, 255, 255, 0.86);
+  --text: #5B4A6B;
+  --muted: #9A86A8;
+  --a1: #D9548F;
+  --a2: #8A63C9;
+  --a3: #4FAF86;
+  --border: linear-gradient(90deg, #F4B6D2, #E2CFF7);
+  --line: linear-gradient(90deg, #F4B6D2, #E2CFF7);
+  --tab: linear-gradient(90deg, #FF9CC8, #C7A2FF);
+  --ontab: #fff;
+  --fab: #E58BB8;
+  --onfab: #fff;
+  --chip: rgba(30, 20, 60, .07);
+  --field: rgba(30, 20, 60, .04);
+  color-scheme: light;
+}
+:root[data-theme="girly_dark"] {
+  --bgs: linear-gradient(180deg, #24142E, #1B1226, #140E1C);
+  --bgimg: url('../img/bg_girly_dark.jpg');
+  --panel: rgba(42, 26, 52, 0.86);
+  --text: #F3E6F7;
+  --muted: #B9A3C6;
+  --a1: #FF9CC8;
+  --a2: #C7A2FF;
+  --a3: #8FD9B0;
+  --border: linear-gradient(90deg, #8C4A7A, #6B4A8A);
+  --line: linear-gradient(90deg, #8C4A7A, #6B4A8A);
+  --tab: linear-gradient(90deg, #FF9CC8, #C7A2FF);
+  --ontab: #2A1230;
+  --fab: #FF9CC8;
+  --onfab: #2A1230;
+  --chip: rgba(255, 255, 255, .08);
+  --field: rgba(255, 255, 255, .06);
+  color-scheme: dark;
+}
+:root[data-theme="sakura"] {
+  --bgs: linear-gradient(180deg, #FFF7F4, #FDEEF0, #F9E3E8);
+  --bgimg: url('../img/bg_sakura.jpg');
+  --panel: rgba(255, 255, 255, 0.86);
+  --text: #4D3A46;
+  --muted: #9B8590;
+  --a1: #C94F74;
+  --a2: #7B5A86;
+  --a3: #5E9C6E;
+  --border: linear-gradient(90deg, #ECC3CF, #ECC3CF);
+  --line: linear-gradient(90deg, #ECC3CF, #ECC3CF);
+  --tab: linear-gradient(90deg, #D4708F, #D4708F);
+  --ontab: #fff;
+  --fab: #D4708F;
+  --onfab: #fff;
+  --chip: rgba(30, 20, 60, .07);
+  --field: rgba(30, 20, 60, .04);
+  color-scheme: light;
+}
+:root[data-theme="bleu16"] {
+  --bgs: linear-gradient(180deg, #123B8C, #0A1F52, #050E26);
+  --bgimg: none;
+  --panel: rgba(14, 33, 82, 0.92);
+  --text: #EAF2FF;
+  --muted: #A9C1E8;
+  --a1: #4FA3FF;
+  --a2: #FFFFFF;
+  --a3: #7FE3FF;
+  --border: linear-gradient(90deg, #1A5DC8, #4FA3FF, #FFFFFF);
+  --line: linear-gradient(90deg, #1A5DC8, #4FA3FF, #FFFFFF);
+  --tab: linear-gradient(90deg, #1A5DC8, #2B6FD9);
+  --ontab: #fff;
+  --fab: #1A5DC8;
+  --onfab: #fff;
+  --chip: rgba(255, 255, 255, .08);
+  --field: rgba(255, 255, 255, .06);
+  color-scheme: dark;
+}
+:root[data-theme="vertx"] {
+  --bgs: linear-gradient(180deg, #123A12, #0A160A, #050805);
+  --bgimg: none;
+  --panel: rgba(20, 28, 20, 0.92);
+  --text: #F2F7F2;
+  --muted: #B0C4B0;
+  --a1: #6CE04A;
+  --a2: #FFFFFF;
+  --a3: #A6F28C;
+  --border: linear-gradient(90deg, #107C10, #6CE04A, #FFFFFF);
+  --line: linear-gradient(90deg, #107C10, #6CE04A, #FFFFFF);
+  --tab: linear-gradient(90deg, #107C10, #0C640C);
+  --ontab: #fff;
+  --fab: #107C10;
+  --onfab: #fff;
+  --chip: rgba(255, 255, 255, .08);
+  --field: rgba(255, 255, 255, .06);
+  color-scheme: dark;
+}
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; }
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  color: var(--text); background: radial-gradient(120% 80% at 50% 0%, var(--bg1), var(--bg2)) fixed;
+  color: var(--text); background: transparent;
   overscroll-behavior-y: none;
 }
+/* Fond du thème (image + dégradé), fixe aussi sur iPhone */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--bgimg) center / cover no-repeat, var(--bgs); }
+html { background: #000; }
 button, input, select, textarea { font: inherit; color: inherit; }
 a { color: var(--a1); }
 
@@ -29,7 +212,7 @@ a { color: var(--a1); }
   border-bottom: 1px solid rgba(127,127,127,.18);
 }
 .bar h1 { flex: 1; margin: 0; font-size: 18px; font-weight: 900; letter-spacing: .5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bar .logo { background: var(--line); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.bar .logo { background: var(--tab); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .icon { border: 0; background: transparent; font-size: 22px; padding: 6px 8px; border-radius: 10px; cursor: pointer; }
 .icon:active { background: var(--chip); }
 main { padding: 12px 12px calc(env(safe-area-inset-bottom) + 96px); max-width: 760px; margin: 0 auto; }
@@ -37,7 +220,7 @@ main { padding: 12px 12px calc(env(safe-area-inset-bottom) + 96px); max-width: 7
 .card {
   background: var(--panel); border-radius: var(--radius); padding: 12px; margin-bottom: 10px;
   border: 1.5px solid transparent;
-  background-image: linear-gradient(var(--panel), var(--panel)), var(--line);
+  background-image: linear-gradient(var(--panel), var(--panel)), var(--border);
   background-origin: border-box; background-clip: padding-box, border-box;
 }
 .muted { color: var(--muted); }
@@ -54,7 +237,7 @@ main { padding: 12px 12px calc(env(safe-area-inset-bottom) + 96px); max-width: 7
 /* ---------- Boutons ---------- */
 .btn {
   border: 0; border-radius: 12px; padding: 11px 14px; font-weight: 800; cursor: pointer;
-  background: var(--line); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.35);
+  background: var(--tab); color: var(--ontab);
 }
 .btn.ghost { background: var(--chip); color: var(--text); text-shadow: none; border: 1px solid rgba(127,127,127,.3); }
 .btn.danger { background: var(--danger); }
@@ -63,8 +246,8 @@ main { padding: 12px 12px calc(env(safe-area-inset-bottom) + 96px); max-width: 7
 .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .fab {
   position: fixed; right: 18px; bottom: calc(env(safe-area-inset-bottom) + 18px); z-index: 20;
-  width: 62px; height: 62px; border-radius: 50%; border: 0; font-size: 32px; color: #fff; cursor: pointer;
-  background: var(--line); box-shadow: 0 6px 22px rgba(0,0,0,.45);
+  width: 62px; height: 62px; border-radius: 50%; border: 0; font-size: 32px; cursor: pointer;
+  background: var(--fab); color: var(--onfab); box-shadow: 0 6px 22px rgba(0,0,0,.45);
 }
 
 /* ---------- Puces, onglets ---------- */
@@ -74,7 +257,7 @@ main { padding: 12px 12px calc(env(safe-area-inset-bottom) + 96px); max-width: 7
   flex: none; border: 1px solid rgba(127,127,127,.3); background: var(--chip); border-radius: 999px;
   padding: 7px 12px; font-size: 14px; cursor: pointer; white-space: nowrap;
 }
-.chip.on { background: var(--line); color: #fff; border-color: transparent; font-weight: 800; }
+.chip.on { background: var(--tab); color: var(--ontab); border-color: transparent; font-weight: 800; }
 .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
 .tabs .chip { flex: 1; text-align: center; }
 
@@ -139,3 +322,13 @@ video.scan { width: 100%; border-radius: 14px; background: #000; aspect-ratio: 3
 .pad .cross { fill: var(--a1); }
 @keyframes glow { from { opacity: .45; } to { opacity: 1; } }
 @keyframes blink { 0% { opacity: 1; } 50% { opacity: .3; } }
+
+/* ---------- Borne d'arcade : police machine, fronton lumineux, gros bouton rond ---------- */
+:root[data-theme="borne"] body, :root[data-theme="borne"] button, :root[data-theme="borne"] input, :root[data-theme="borne"] select, :root[data-theme="borne"] textarea {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace;
+}
+.marquee { display: inline-block; padding: 3px 14px; border-radius: 8px; border: 2px solid #0b0810; color: #2a1030;
+  background: radial-gradient(circle, #fff3c4, #ffcf5a, #e08a3a); font-weight: 900; letter-spacing: 3px;
+  -webkit-text-fill-color: #2a1030; font-family: ui-monospace, Menlo, Consolas, monospace; }
+:root[data-theme="borne"] .fab { width: 76px; height: 76px; background: radial-gradient(circle at 35% 30%, #e5838d, #c8414f 55%, #7a2731);
+  box-shadow: 0 0 0 6px #19151e, 0 0 0 8px #3a3344, 0 8px 18px rgba(0,0,0,.6); }

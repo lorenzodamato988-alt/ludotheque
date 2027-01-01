@@ -86,7 +86,7 @@
 {
 "id": "megadrive",
 "label": "Mega Drive (PAL)",
-"platform": "Genesis",
+"platform": "Mega Drive",
 "file": "megadrive.json",
 "count": 543
 },

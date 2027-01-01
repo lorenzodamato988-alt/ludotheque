@@ -17,10 +17,10 @@ function loadZxing() {
 }
 
 /**
- * Ouvre la caméra dans <video>, appelle onCode(texte) au premier code lu.
+ * Ouvre la caméra dans <video>, appelle onCode(texte) au premier code lu (à chaque code si keep : rafale).
  * Renvoie une fonction pour tout arrêter.
  */
-export async function startScan(video, onCode) {
+export async function startScan(video, onCode, keep = false) {
   let stopped = false;
   let stream = null;
   let zxReader = null;
@@ -50,7 +50,7 @@ export async function startScan(video, onCode) {
       if (stopped) return;
       try {
         const codes = await native.detect(video);
-        if (codes.length) { const t = codes[0].rawValue; stop(); onCode(t); return; }
+        if (codes.length) { const t = codes[0].rawValue; if (!keep) { stop(); onCode(t); return; } onCode(t); }
       } catch (e) { /* image pas prête */ }
       setTimeout(loop, 180);
     };
@@ -68,7 +68,7 @@ export async function startScan(video, onCode) {
   zxReader = new ZX.BrowserMultiFormatReader(hints, 300);
   video.setAttribute('playsinline', '');
   await zxReader.decodeFromConstraints({ video: { facingMode: { ideal: 'environment' } }, audio: false }, video, (result) => {
-    if (result && !stopped) { const t = result.getText(); stop(); onCode(t); }
+    if (result && !stopped) { const t = result.getText(); if (!keep) stop(); onCode(t); }
   });
   return stop;
 }

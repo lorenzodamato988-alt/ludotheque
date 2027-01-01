@@ -1,5 +1,5 @@
 // Données hors ligne : full sets, codes d'étiquette, catalogues (mêmes règles que l'appli Android)
-import { norm, codeKey, samePlatform } from './util.js';
+import { norm, codeKey, samePlatform, fixPlatform } from './util.js';
 
 // ---------- Full sets ----------
 export const ZONES = [['eu', '🇪🇺 Europe'], ['us', '🇺🇸 USA'], ['jp', '🇯🇵 Japon']];
@@ -106,7 +106,7 @@ export function loadCodes() {
         const p = line.replace(/\r$/, '').split('\t');
         if (p.length < 4) continue;
         const k = codeKey(p[0]);
-        out.push({ code: p[0], title: p[1], platform: p[2], region: p[3], key: k, alt: k.startsWith('DLDOL') ? k.slice(2) : k, fam: family(k) });
+        out.push({ code: p[0], title: p[1], platform: fixPlatform(p[2]), region: p[3], key: k, alt: k.startsWith('DLDOL') ? k.slice(2) : k, fam: family(k) });
       }
       return out;
     }).catch(() => { codesP = null; return []; });
@@ -207,7 +207,7 @@ export async function allPlatforms() {
   const sets = await setList();
   const common = ['PlayStation 5', 'PlayStation 4', 'PlayStation 3', 'PlayStation 2', 'PS Vita', 'PSP', 'PlayStation',
     'Nintendo Switch', 'Wii U', 'Wii', 'Nintendo 3DS', 'Nintendo DS', 'Game Boy Advance', 'Game Boy Color', 'Game Boy',
-    'GameCube', 'Nintendo 64', 'SNES', 'NES', 'Xbox Series S/X', 'Xbox One', 'Xbox 360', 'Xbox', 'Genesis', 'Dreamcast', 'SEGA Saturn', 'PC'];
+    'GameCube', 'Nintendo 64', 'SNES', 'NES', 'Xbox Series S/X', 'Xbox One', 'Xbox 360', 'Xbox', 'Mega Drive', 'Dreamcast', 'SEGA Saturn', 'PC'];
   const set = new Set(common);
   c.consoles.forEach(x => set.add(x.platform));
   c.accessories.forEach(x => set.add(x.platform));

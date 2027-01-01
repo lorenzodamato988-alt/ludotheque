@@ -20,6 +20,8 @@ export const PART_STATES = [PART_ABSENT, 'Neuf', 'Comme neuf', 'Très bon', 'Bon
 export const PART_STATES_PAPER = [...PART_STATES, PART_REPRO];
 
 export const REGIONS = ['PAL', 'NTSC-U', 'NTSC-J'];
+/** MAJ 3 : la console de Sega s'appelle « Mega Drive » partout, comme SNES (les anciennes fiches « Genesis » sont converties). */
+export const fixPlatform = p => (/^(sega )?genesis$/i.test(String(p || '').trim()) ? 'Mega Drive' : p);
 export const regionChip = r => (REGIONS.find(x => (r || '').startsWith(x)) || (r ? 'Autre' : ''));
 
 /** Résumé déduit des éléments présents (même règle que l'appli Android). */
@@ -69,8 +71,9 @@ export function newGame(fields = {}) {
   return {
     id: uuid(), barcode: '', title: '', platform: '', year: '', coverUrl: '', condition: '', price: '', notes: '',
     addedAt: Date.now(), kind: KIND_GAME, wishlist: false, model: '', region: '', setRef: '', edition: '',
-    boxState: '', manualState: '', mediaState: '', genre: '', players: '', steelbook: false, forTrade: false,
+    boxState: '', manualState: '', mediaState: '', genre: '', players: '', steelbook: false, forTrade: false, paid: '',
     ...fields,
+    platform: fixPlatform(fields.platform ?? ''),
   };
 }
 

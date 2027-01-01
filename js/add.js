@@ -4,12 +4,13 @@ import { store, learnedCodes, learnCode, rememberedProduct, rememberProduct, rem
 import { registerView, setBar, go, sheet, onLeave, padLoader } from './ui.js';
 import { searchCode, guessCode, identifyAccessory, catalog, setList, setForPlatform, matchSet, setRef, allPlatforms } from './data.js';
 import { startScan } from './scan.js';
-import { searchGame, mediaUrl, systemFor, relayReady, lookupBarcode } from './ss.js';
+import { searchGame, mediaUrl, systemFor, relayReady, lookupBarcode, canTgdb, tgdbSearch, tgdbImage } from './ss.js';
 
 /** Menu « ➕ Ajouter » (ctx : type, console et liste où on se trouve). */
 export function addMenu(ctx = {}) {
   const items = [
     ['📷', 'Scanner le code-barres', () => go('scan', { ctx })],
+    ...(ctx.wishlist ? [] : [['⚡', 'Scan en rafale (toute une pile)', () => go('burst')]]),
     ['🏷️', 'Code de l\'étiquette (DMG-…, SLES-…)', () => go('code', { ctx })],
     ['🔍', 'Chercher par le nom', () => go('name', { ctx })],
     ['🕹️', 'Console (catalogue)', () => go('catalog', { type: 'consoles', ctx })],
@@ -49,10 +50,10 @@ async function handleScanned(code, ctx) {
     sheet(`<h2>Tu as déjà « ${esc(g.title)} »</h2><p class="muted">${esc(g.platform)} · ${mine.length} exemplaire(s)</p>
       <button class="menu-btn" id="see"><span class="e">👀</span>Voir la fiche</button>
       <button class="menu-btn" id="copy"><span class="e">🔁</span>Ajouter un autre exemplaire (à échanger)</button>`, (el, close) => {
-      el.querySelector('#see').onclick = () => { close(); go('edit', { id: g.id }, true); };
+      el.querySelector('#see').onclick = () => { close(); go('fiche', { id: g.id }, true); };
       el.querySelector('#copy').onclick = () => {
         close();
-        const { id, addedAt, coverUrl, notes, ...rest } = g;
+        const { id, addedAt, coverUrl, notes, paid, ...rest } = g;
         go('edit', { draft: { ...rest, forTrade: true } }, true);
       };
     });
@@ -78,7 +79,7 @@ async function handleScanned(code, ctx) {
 }
 
 /** « Mario Kart 8 - Nintendo Switch » → titre + console. */
-async function splitPlatform(raw) {
+export async function splitPlatform(raw) {
   const platforms = (await allPlatforms()).sort((a, b) => b.length - a.length);
   const low = raw.toLowerCase();
   const p = platforms.find(x => x.length > 2 && low.includes(x.toLowerCase()));
@@ -187,10 +188,10 @@ export function setPicker(set, onPick) {
   });
 }
 
-// ---------- Recherche par le nom (ScreenScraper) ----------
+// ---------- Recherche par le nom (ScreenScraper, puis TheGamesDB) ----------
 registerView('name', async ({ ctx = {} }, main) => {
   setBar('🔍 Chercher par le nom');
-  const platforms = (await allPlatforms()).filter(p => systemFor(p)).sort(collator.compare);
+  const platforms = (await allPlatforms()).filter(p => systemFor(p) || canTgdb(p)).sort(collator.compare);
   main.innerHTML = `<div class="card"><label class="f">Titre du jeu</label><input class="t" id="t" autocomplete="off">
     <label class="f">Console</label><select class="t" id="p"><option value="">Toutes</option>${platforms.map(p => `<option ${p === ctx.platform ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
     <div class="btn-row" style="margin-top:10px"><button class="btn block" id="go">🔍 Chercher</button></div>
@@ -199,20 +200,25 @@ registerView('name', async ({ ctx = {} }, main) => {
   const run = async () => {
     const t = main.querySelector('#t').value.trim(), p = main.querySelector('#p').value;
     if (t.length < 2) { toast('Écris au moins 2 lettres.'); return; }
-    res.innerHTML = padLoader('Recherche sur ScreenScraper…');
+    res.innerHTML = padLoader('Recherche en ligne…');
     let hits;
     try { hits = await searchGame(t, p); } catch (e) { res.innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
+    if (!hits.length) {
+      // Consoles récentes : TheGamesDB
+      try { hits = (await tgdbSearch(t, p)).map(h => ({ ...h, tgdb: true })); } catch (e) { /* rien */ }
+    }
     if (!hits.length) { res.innerHTML = '<div class="card">Rien trouvé. Essaie un autre nom, ou ajoute-le à la main.</div>'; return; }
+    const pfOf = h => (h.tgdb ? h.platform : pfName(h.system));
     const pfName = id => platforms.find(x => systemFor(x) === id) || p;
     res.innerHTML = hits.slice(0, 25).map((h, i) => {
-      const th = mediaUrl(h, 'box-2D', '', true);
+      const th = h.tgdb ? tgdbImage(h) : mediaUrl(h, 'box-2D', '', true);
       return `<div class="card item" data-i="${i}"><div class="cover">${th ? `<img src="${esc(th)}" alt="" loading="lazy" onerror="this.remove()">` : '🎮'}</div>
-        <div class="grow"><div class="title">${esc(h.name)}</div><div class="muted small">${esc(pfName(h.system))}${h.year ? ' · ' + esc(h.year) : ''}${h.genre ? ' · ' + esc(h.genre) : ''}</div></div></div>`;
+        <div class="grow"><div class="title">${esc(h.name)}</div><div class="muted small">${esc(pfOf(h))}${h.year ? ' · ' + esc(h.year) : ''}${h.genre ? ' · ' + esc(h.genre) : ''}</div></div></div>`;
     }).join('');
     res.querySelectorAll('[data-i]').forEach(c => {
       c.onclick = () => {
         const h = hits[+c.dataset.i];
-        go('edit', { draft: { kind: KIND_GAME, title: h.name, platform: pfName(h.system), year: h.year, genre: h.genre, players: h.players, wishlist: !!ctx.wishlist } });
+        go('edit', { draft: { kind: KIND_GAME, title: h.name, platform: pfOf(h), year: h.year, genre: h.genre, players: h.players, wishlist: !!ctx.wishlist } });
       };
     });
   };

@@ -8,7 +8,7 @@ import {
 
 const HEADER = ['Liste', 'Type', 'Titre', 'Console', 'Année', 'Région', 'Couleur / édition', 'État',
   'Boîte', 'Notice', 'Cartouche / disque', 'Prix / cote (€)', 'Référence / code', 'Code-barres', 'Notes',
-  'Photo (lien)', 'Genre', 'Joueurs', 'Steelbook', 'À échanger'];
+  'Photo (lien)', 'Genre', 'Joueurs', 'Steelbook', 'À échanger', 'Prix payé (€)'];
 
 const kindRank = k => [KIND_CONSOLE, KIND_ACCESSORY, KIND_EXTRA, KIND_GAME].indexOf(k);
 
@@ -23,6 +23,7 @@ export function exportCsv() {
       g.model, g.barcode, g.notes,
       (g.coverUrl || '').startsWith('http') ? g.coverUrl : '', // les photos du téléphone ne voyagent pas
       g.genre, g.players, g.steelbook ? 'Oui' : '', g.forTrade ? 'Oui' : '',
+      priceValue(g.paid) != null ? priceValue(g.paid).toFixed(2).replace('.', ',') : '',
     ]);
   return '\uFEFF' + [HEADER, ...rows].map(r => r.map(cell).join(';')).join('\r\n');
 }
@@ -61,7 +62,8 @@ const EXACT = {
   box: ['boite', 'box', 'etat boite', 'box condition'],
   manual: ['notice', 'manuel', 'manual', 'etat notice', 'manual condition'],
   media: ['cartouche', 'disque', 'cartouche disque', 'cart', 'cartridge', 'disc', 'media', 'etat cartouche', 'etat disque', 'loose'],
-  price: ['prix', 'cote', 'valeur', 'price', 'value', 'prix cote', 'prix d achat', 'prix achat', 'purchase price', 'paid', 'montant', 'estimation', 'prix paye', 'price paid', 'market value'],
+  price: ['prix', 'cote', 'valeur', 'price', 'value', 'prix cote', 'montant', 'estimation', 'market value'],
+  paid: ['prix paye', 'paye', 'prix d achat', 'prix achat', 'achat', 'purchase price', 'price paid', 'paid'],
   model: ['reference', 'ref', 'code', 'reference code', 'modele', 'model', 'serial', 'code etiquette', 'product code', 'numero de modele', 'model number', 'serie'],
   barcode: ['code barre', 'code barres', 'codebarre', 'codebarres', 'ean', 'ean13', 'upc', 'barcode', 'gtin', 'code ean'],
   photo: ['photo', 'image', 'jaquette', 'cover', 'photo lien', 'image url', 'cover url', 'url image', 'lien photo'],
@@ -219,7 +221,7 @@ export function rowsToGames(rows, defaultWish = false) {
       barcode: one('barcode').replace(/\D/g, ''), title, platform: one('platform'), year: yearOf(one('year')),
       coverUrl: /^https?:\/\//.test(one('photo')) ? one('photo') : '',
       condition: conditionOf(one('condition'), kind) || (kind === KIND_GAME ? conditionFromParts(box, manual, media) : '') || '',
-      price: priceOf(one('price')), notes: (vals.notes || []).join(' • '), addedAt: now - i, kind,
+      price: priceOf(one('price')), paid: priceOf(one('paid')), notes: (vals.notes || []).join(' • '), addedAt: now - i, kind,
       wishlist: w == null ? defaultWish : w, model: one('model'), region: one('region'), edition: one('edition'),
       boxState: box, manualState: manual, mediaState: media, genre: one('genre'), players: one('players'),
       steelbook: yes(one('steelbook')), forTrade: yes(one('trade')),

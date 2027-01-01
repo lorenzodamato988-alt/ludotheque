@@ -1,11 +1,19 @@
 // La collection en mémoire + rangement dans le téléphone
 import { DB, Settings } from './db.js';
-import { norm, codeKey, KIND_GAME, PART_ABSENT } from './util.js';
+import { norm, codeKey, KIND_GAME, PART_ABSENT, kindIcon, fixPlatform } from './util.js';
+
+// Prévenus après chaque changement de la collection (trophées…)
+const watchers = [];
+export const onStoreChange = f => watchers.push(f);
+const changed = () => watchers.forEach(f => f());
 
 export const store = {
   games: [],
   async load() {
     this.games = (await DB.allGames()) || [];
+    // MAJ 3 : les anciennes fiches « Genesis » passent en « Mega Drive » (enregistré une fois pour toutes)
+    const old = this.games.filter(g => g.platform && fixPlatform(g.platform) !== g.platform);
+    if (old.length) { old.forEach(g => { g.platform = fixPlatform(g.platform); }); await DB.putGames(old); }
     this.sort();
   },
   sort() { this.games.sort((a, b) => b.addedAt - a.addedAt); },
@@ -15,18 +23,28 @@ export const store = {
     if (i >= 0) this.games[i] = g; else this.games.unshift(g);
     await DB.putGame(g);
     if (g.barcode && g.title) await rememberBarcode(g.barcode, g.title);
+    changed();
   },
   async saveMany(list) {
     if (!list.length) return;
     this.games.push(...list);
     this.sort();
     await DB.putGames(list);
+    changed();
+  },
+  /** MAJ 3 : suppression de plusieurs articles d'un coup. */
+  async removeMany(ids) {
+    const set = new Set(ids);
+    this.games = this.games.filter(g => !set.has(g.id));
+    for (const id of set) { await DB.deleteGame(id); await DB.deleteImage(id); dropCover(id); }
+    changed();
   },
   async remove(id) {
     this.games = this.games.filter(g => g.id !== id);
     await DB.deleteGame(id);
     await DB.deleteImage(id);
     dropCover(id);
+    changed();
   },
 };
 
@@ -77,7 +95,10 @@ export function hydrateCovers(root) {
   root.querySelectorAll('[data-cover]').forEach(async el => {
     const g = store.byId(el.dataset.cover);
     const src = await coverSrc(g);
-    if (src) el.innerHTML = `<img src="${src}" alt="" loading="lazy" onerror="this.remove()">`;
+    if (!src) return;
+    el.innerHTML = `<img src="${src}" alt="" loading="lazy">`;
+    // Vieux lien qui ne répond plus : on remet le dessin plutôt qu'une case vide
+    el.firstChild.onerror = () => { el.textContent = kindIcon(g.kind); };
   });
 }
 

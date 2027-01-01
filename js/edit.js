@@ -1,14 +1,18 @@
 // Fiche d'un article : ajout et modification
 import {
   esc, newGame, KINDS, KIND_GAME, kindIcon, conditionsFor, conditionFromParts, PART_STATES, PART_STATES_PAPER,
-  REGIONS, toast, priceValue, formatEuro,
+  REGIONS, regionChip, fixPlatform, toast, priceValue, formatEuro, priceText,
 } from './util.js';
 import { store, storeCover, coverSrc, alreadyOwned, hidePrices, dropCover } from './store.js';
 import { DB } from './db.js';
-import { registerView, setBar, back, backOutOfAdd, sheet, ask } from './ui.js';
+import { registerView, setBar, go, back, backOutOfAdd, sheet, ask } from './ui.js';
 import { allPlatforms, setForPlatform, matchSet, setRef } from './data.js';
-import { findHit, preferredUrl, imageTypesOf, mediaUrl, manualUrl, fetchBlob, systemFor, relayReady } from './ss.js';
+import { findHit, imageTypesOf, mediaUrl, manualUrl, fetchBlob, systemFor, relayReady, canTgdb, findCover } from './ss.js';
+import { party, partyOn, wishFor, countWish } from './ludo.js';
 
+// MAJ 3 : codes pays des boîtes PAL Nintendo (mêmes que l'appli Android)
+const PAL_CODES = ['FRA', 'FAH', 'NOE', 'FRG', 'UKV', 'ESP', 'ITA', 'HOL', 'SCN', 'EEC', 'EUR', 'AUS'];
+const palCode = r => { const m = /^PAL \(([A-Z]{3})\)$/.exec(r || ''); return m && PAL_CODES.includes(m[1]) ? m[1] : ''; };
 const opt = (list, val, empty = '—') => `<option value="">${empty}</option>` +
   list.map(v => `<option ${v === val ? 'selected' : ''}>${esc(v)}</option>`).join('') +
   (val && !list.includes(val) ? `<option selected>${esc(val)}</option>` : '');
@@ -33,7 +37,6 @@ registerView('edit', async (params, main) => {
         <button class="btn ghost" id="auto">🔍 Jaquette</button>
         <button class="btn ghost" id="pick">🖼️ Choisir l'image</button>
         <button class="btn ghost" id="rm" title="Enlever l'image">🗑️</button>
-        <button class="btn ghost" id="manualBtn">📖 Notice</button>
       </div>
     </div>
     <div class="card">
@@ -44,6 +47,7 @@ registerView('edit', async (params, main) => {
       <datalist id="pl">${platforms.map(p => `<option value="${esc(p)}">`).join('')}</datalist>
       <div class="row"><div class="grow"><label class="f">Année</label><input class="t" id="year" inputmode="numeric" value="${esc(g.year)}"></div>
         <div class="grow"><label class="f">Région</label><select class="t" id="region">${opt(REGIONS, g.region)}</select></div></div>
+      <div id="rcodeBox"><label class="f">Code pays (au dos de la boîte)</label><select class="t" id="rcode">${opt(PAL_CODES, palCode(g.region))}</select></div>
       <label class="f">Couleur / édition</label><input class="t" id="edition" value="${esc(g.edition)}">
     </div>
     <div class="card">
@@ -59,6 +63,7 @@ registerView('edit', async (params, main) => {
     </div>
     <div class="card">
       <label class="f" id="priceL">Prix / cote (€)</label><input class="t" id="price" inputmode="decimal" value="${esc(g.price)}">
+      <div id="paidBox"><label class="f">Prix payé (€, facultatif)</label><input class="t" id="paid" inputmode="decimal" value="${esc(g.paid)}"></div>
       <p class="muted small">ℹ️ Cote indicative – vérifie sur eBay ou PriceCharting avant d'acheter ou de vendre.</p>
       <label class="f">Référence / code</label><input class="t" id="model" value="${esc(g.model)}" autocapitalize="characters">
       <label class="f">Code-barres</label><input class="t" id="barcode" inputmode="numeric" value="${esc(g.barcode)}">
@@ -86,9 +91,14 @@ registerView('edit', async (params, main) => {
     $('gameOnly').hidden = k !== KIND_GAME;
     $('steelL').hidden = k !== KIND_GAME;
   };
-  const fillPriceLabel = () => { $('priceL').textContent = $('wish').checked ? 'Prix maximum que je veux mettre (€)' : 'Prix / cote (€)'; };
-  fillConditions(); fillPriceLabel(); showCover();
-  $('kind').onchange = () => { fillConditions(); showCover(); };
+  const fillPriceLabel = () => { $('priceL').textContent = $('wish').checked ? 'Prix maximum que je veux mettre (€)' : 'Prix / cote (€)'; $('paidBox').hidden = $('wish').checked; };
+  // MAJ 3 : NES et Super Nintendo en PAL → code pays de la boîte (FAH, NOE, UKV…), enregistré « PAL (FAH) »
+  if (palCode(g.region)) $('region').innerHTML = opt(REGIONS, 'PAL');
+  const nesSnes = () => ['NES', 'SNES', 'Super Nintendo'].includes(fixPlatform($('platform').value.trim()));
+  const fillCode = () => { $('rcodeBox').hidden = !($('kind').value === KIND_GAME && $('region').value === 'PAL' && nesSnes()); };
+  $('region').onchange = fillCode; $('platform').addEventListener('input', fillCode);
+  fillConditions(); fillPriceLabel(); showCover(); fillCode();
+  $('kind').onchange = () => { fillConditions(); showCover(); fillCode(); };
   $('wish').onchange = fillPriceLabel;
   $('trade').onchange = () => { tradeTouched = true; };
   ['box', 'manual', 'media'].forEach(id => {
@@ -106,16 +116,16 @@ registerView('edit', async (params, main) => {
     return { title, platform };
   };
   $('auto').onclick = async () => {
-    const q = checkSS(); if (!q) return;
+    const title = $('title').value.trim(), platform = $('platform').value.trim();
+    if (!title) { toast('Écris d\'abord le titre.'); return; }
+    if (!relayReady()) { toast('La recherche d\'images n\'est pas encore installée.'); return; }
+    if (!systemFor(platform) && !canTgdb(platform)) { toast('Les bases en ligne ne connaissent pas cette console : prends une photo.'); return; }
     $('auto').disabled = true; toast('Recherche de la jaquette…');
-    try {
-      const hit = await findHit(q.title, q.platform);
-      const url = preferredUrl(hit, $('region').value);
-      if (!url) throw new Error('Pas d\'image pour ce jeu.');
-      pendingBlob = await fetchBlob(url); removeCover = false; await showCover();
-      fillFromHit(hit);
-      toast('Jaquette trouvée ✅');
-    } catch (e) { toast(e.message); }
+    const c = await findCover(title, platform, $('region').value).catch(() => null);
+    if (!main.contains(cv)) return;
+    if (c) fillFromHit(c.info);
+    if (c && c.blob) { pendingBlob = c.blob; removeCover = false; await showCover(); toast('Jaquette trouvée ✅'); }
+    else toast('Pas de jaquette trouvée pour ce jeu : prends une photo.');
     $('auto').disabled = false;
   };
   const fillFromHit = hit => {
@@ -141,29 +151,14 @@ registerView('edit', async (params, main) => {
     }));
   };
 
-  // Notice du jeu (PDF de ScreenScraper, par le relais) : rien n'est gardé dans le téléphone
-  $('manualBtn').onclick = async () => {
-    const q = checkSS(); if (!q) return;
-    $('manualBtn').disabled = true; toast('Recherche de la notice…');
-    try {
-      const hit = await findHit(q.title, q.platform);
-      const url = manualUrl(hit, $('region').value);
-      if (!url) throw new Error('ScreenScraper n\'a pas la notice de ce jeu.');
-      const blob = await fetchBlob(url);
-      const pdf = blob.type === 'application/pdf' ? blob : new Blob([blob], { type: 'application/pdf' });
-      showManual(pdf, q.title);
-    } catch (e) { toast(e.message); }
-    $('manualBtn').disabled = false;
-  };
-
   $('save').onclick = async () => {
     const title = $('title').value.trim();
     if (!title) { toast('Le titre est obligatoire.'); return; }
     const kind = $('kind').value;
     const oldPlatform = g.platform;
     Object.assign(g, {
-      kind, title, platform: $('platform').value.trim(), year: $('year').value.trim(), region: $('region').value,
-      edition: $('edition').value.trim(), condition: $('condition').value, price: $('price').value.trim(),
+      kind, title, platform: $('platform').value.trim(), year: $('year').value.trim(), region: !$('rcodeBox').hidden && $('rcode').value ? `PAL (${$('rcode').value})` : ($('region').value === regionChip(g.region) && !palCode(g.region) ? g.region || $('region').value : $('region').value),
+      edition: $('edition').value.trim(), condition: $('condition').value, price: $('price').value.trim(), paid: $('wish').checked ? '' : $('paid').value.trim(),
       model: $('model').value.trim(), barcode: $('barcode').value.replace(/\D/g, ''), notes: $('notes').value.trim(),
       wishlist: $('wish').checked, forTrade: $('trade').checked,
       boxState: kind === KIND_GAME ? $('box').value : '', manualState: kind === KIND_GAME ? $('manual').value : '',
@@ -176,24 +171,44 @@ registerView('edit', async (params, main) => {
     if (kind === KIND_GAME && !g.setRef && g.title !== '') {
       const set = await setForPlatform(g.platform);
       const m = set && matchSet(set, g.title);
-      if (m) g.setRef = setRef(set, m);
+      if (m) { g.setRef = setRef(set, m); if (!g.price && !g.wishlist && m.price != null) g.price = priceText(m.price); }
     }
+    // Souhait réalisé : il quitte la liste de souhaits
+    const bought = !isNew && existing.wishlist && !g.wishlist;
+    const wish = isNew && !g.wishlist ? wishFor(g) : null;
+    if (bought) g.addedAt = Date.now();
     if (isNew && !g.wishlist && !tradeTouched && alreadyOwned(g)) { g.forTrade = true; toast('Tu l\'as déjà : 2ᵉ exemplaire coché 🔁 À échanger'); }
     if (pendingBlob) await storeCover(g, pendingBlob);
     else if (removeCover) { await DB.deleteImage(g.id); dropCover(g.id); g.coverUrl = ''; }
     if (!g.addedAt) g.addedAt = Date.now();
     await store.save(g);
+    if (bought || wish) countWish();
+    if (wish) await store.remove(wish.id);
     if (!pendingBlob && !g.coverUrl && isNew) autoCover(g);
-    if (!(isNew && g.forTrade && !tradeTouched)) toast(isNew ? 'Ajouté ✅' : 'Enregistré ✅');
+    const fete = isNew && !g.wishlist && partyOn();
+    if (!fete && !(isNew && g.forTrade && !tradeTouched)) toast(bought || wish ? '🎯 Souhait réalisé, bien joué !' : isNew ? 'Ajouté ✅' : 'Enregistré ✅');
     if (isNew) backOutOfAdd(); else back();
+    if (fete) party(g, { wishDone: !!wish, again: () => go('scan', {}) });
   };
   if (!isNew) {
     $('del').onclick = async () => {
       if (!(await ask(`Supprimer « ${esc(g.title)} » ?`, '🗑️ Supprimer', true))) return;
-      await store.remove(g.id); toast('Supprimé'); back();
+      await store.remove(g.id); toast('Supprimé'); history.go(-2); // on quitte aussi la fiche
     };
   }
 });
+
+/** Notice du jeu (PDF de ScreenScraper, par le relais) : rien n'est gardé dans le téléphone. */
+export async function openManual(title, platform, region) {
+  if (!relayReady()) { toast('La recherche n\'est pas encore installée.'); return; }
+  toast('Recherche de la notice…');
+  try {
+    const url = manualUrl(await findHit(title, platform), region || '');
+    if (!url) throw new Error('ScreenScraper n\'a pas la notice de ce jeu.');
+    const blob = await fetchBlob(url);
+    showManual(blob.type === 'application/pdf' ? blob : new Blob([blob], { type: 'application/pdf' }), title);
+  } catch (e) { toast(e.message); }
+}
 
 /** Fenêtre pour ouvrir ou enregistrer la notice (un toucher est nécessaire pour l'ouvrir sur iPhone). */
 function showManual(pdf, title) {
@@ -213,19 +228,15 @@ function showManual(pdf, title) {
 
 /** Jaquette trouvée en arrière-plan après un ajout (comme dans l'appli Android). */
 export async function autoCover(g) {
-  if (!relayReady() || !g.title || !systemFor(g.platform)) return;
+  if (!relayReady() || !g.title || g.kind !== KIND_GAME) return;
   try {
-    const hit = await findHit(g.title, g.platform);
-    const url = preferredUrl(hit, g.region);
-    if (!url) return;
-    const blob = await fetchBlob(url);
+    const c = await findCover(g.title, g.platform, g.region);
     const cur = store.byId(g.id);
-    if (!cur || cur.coverUrl) return;
-    await storeCover(cur, blob);
-    if (!cur.year && hit.year) cur.year = hit.year;
-    if (!cur.genre && hit.genre && cur.kind === KIND_GAME) cur.genre = hit.genre;
+    if (!c || !cur || cur.coverUrl) return;
+    if (c.blob) await storeCover(cur, c.blob);
+    ['year', 'genre', 'players'].forEach(k => { if (!cur[k] && c.info[k]) cur[k] = c.info[k]; });
     await store.save(cur);
-    document.querySelectorAll(`[data-cover="${CSS.escape(cur.id)}"]`).forEach(async el => { el.innerHTML = `<img src="${await coverSrc(cur)}" alt="">`; });
+    if (c.blob) document.querySelectorAll(`[data-cover="${CSS.escape(cur.id)}"]`).forEach(async el => { el.innerHTML = `<img src="${await coverSrc(cur)}" alt="">`; });
   } catch (e) { /* pas trouvé : tant pis */ }
 }
 

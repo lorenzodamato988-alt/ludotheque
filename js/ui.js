@@ -17,7 +17,7 @@ export async function go(name, params = {}, replace = false) {
 }
 export const back = () => { if (stack.length > 1) history.back(); };
 /** Revient avant les pages d'ajout (scan, code, recherche, catalogue) : là où on était. */
-const FLOW = ['edit', 'scan', 'code', 'name', 'catalog'];
+const FLOW = ['edit', 'burst', 'scan', 'code', 'name', 'catalog'];
 export function backOutOfAdd() {
   let n = 0;
   for (let i = stack.length - 1; i > 0 && FLOW.includes(stack[i].name); i--) n++;

@@ -190,6 +190,25 @@
   --field: rgba(255, 255, 255, .06);
   color-scheme: dark;
 }
+:root[data-theme="ludo"] {   /* MAJ 3 : un singe dans la forêt (couleurs de Ludo) */
+  --bgs: linear-gradient(180deg, #1E5A2C, #123C1D, #0B2612);
+  --bgimg: url('../img/bg_ludo.jpg');
+  --panel: rgba(22, 58, 32, 0.9);
+  --text: #EAF7E4;
+  --muted: #B8D8AE;
+  --a1: #FFD23F;
+  --a2: #3EE0E8;
+  --a3: #8BE04E;
+  --border: linear-gradient(90deg, #FFD23F, #8BE04E);
+  --line: linear-gradient(90deg, #FFD23F, #8BE04E);
+  --tab: linear-gradient(90deg, #FFD23F, #8BE04E);
+  --ontab: #1B1300;
+  --fab: #FFD23F;
+  --onfab: #1B1300;
+  --chip: rgba(255, 255, 255, .08);
+  --field: rgba(255, 255, 255, .06);
+  color-scheme: dark;
+}
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; }
@@ -339,3 +358,87 @@ video.scan { width: 100%; border-radius: 14px; background: #000; aspect-ratio: 3
 #intro.out { opacity: 0; pointer-events: none; }
 #intro video { width: 100%; height: 100%; object-fit: contain; background: #120529; }
 a.menu-btn { color: inherit; text-decoration: none; }
+
+/* ---------- MAJ 3 ---------- */
+:root { --good: #7CF08A; --mid: #FFD54F; --bad: #FF8A80; }
+:root[data-theme="pixel"], :root[data-theme="clair"], :root[data-theme="kawaii"], :root[data-theme="sakura"] { --good: #1B7A2F; --mid: #8A5A00; --bad: #B3261E; }
+[hidden] { display: none !important; }
+.big { font-size: 21px; font-weight: 900; }
+.good { color: var(--good); } .bad { color: var(--bad); }
+.link { border: 0; background: none; padding: 4px; font-weight: 800; color: var(--a1); cursor: pointer; }
+.chips.wrap { flex-wrap: wrap; }
+
+/* Full sets avec leur image */
+.setcard { cursor: pointer; }
+.setcard.fond { color: #fff; background-size: auto, cover, auto; background-position: center; background-origin: padding-box, padding-box, border-box; background-clip: padding-box, padding-box, border-box; text-shadow: 0 1px 4px rgba(0,0,0,.85); padding: 14px; }
+.setcard.fond .accent { color: #fff; font-size: 17px; } .setcard.fond .muted { color: #E4E4EC; } .setcard.fond .price { color: #B6FF7A; }
+.setcard.fond .progress { background: rgba(255,255,255,.28); }
+
+/* Fiche */
+.fiche { padding: 0; overflow: hidden; }
+.hero { position: relative; height: 250px; overflow: hidden; border-radius: 12px 12px 0 0; display: flex; align-items: center; justify-content: center; }
+.hero.empty { background: var(--chip); font-size: 84px; }
+.hero .blur { position: absolute; inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px); object-fit: cover; filter: blur(18px); }
+.hero .shade { position: absolute; inset: 0; background: rgba(0,0,0,.35); }
+.hero .front { position: relative; display: flex; } .hero .front img { max-height: 218px; max-width: min(290px, 80vw); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.5); }
+.fiche .body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.fiche .ft { font-size: 23px; font-weight: 900; line-height: 1.2; overflow-wrap: anywhere; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; } .pills span { background: var(--chip); border-radius: 99px; padding: 6px 11px; font-size: 13px; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.part { text-align: center; font-size: 12px; border: 1px solid rgba(127,127,127,.5); border-radius: 12px; padding: 9px 4px; background: var(--field); } .part .pi { font-size: 20px; } .part b { font-size: 13px; }
+.part.good { border-color: var(--good); color: inherit; } .part.good b { color: var(--good); } .part.mid { border-color: var(--mid); } .part.mid b { color: var(--mid); } .part.bad { border-color: var(--bad); color: inherit; } .part.bad b { color: var(--bad); }
+.pricebox { display: flex; align-items: center; background: var(--chip); border-radius: 14px; padding: 14px; } .pv { font-size: 27px; font-weight: 900; } .pv.no { font-size: 18px; } .gain { font-size: 17px; }
+.rounds { display: flex; } .rounds button { flex: 1; border: 0; background: none; font-size: 12px; cursor: pointer; padding: 4px 0; } .rounds button:disabled { opacity: .5; }
+.rounds i { font-style: normal; display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; margin: 0 auto 4px; border-radius: 50%; font-size: 22px; background: var(--chip); border: 1.5px solid rgba(127,127,127,.45); }
+.rounds .on { font-weight: 800; } .rounds .on i { border: 2.5px solid var(--a1); }
+.notes { background: var(--chip); border-radius: 12px; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.editbar { position: sticky; bottom: calc(env(safe-area-inset-bottom) + 10px); z-index: 8; } .editbar .btn { box-shadow: 0 4px 16px rgba(0,0,0,.35); padding: 15px; } .editbar .btn:disabled { opacity: 1; filter: grayscale(.8) brightness(.8); }
+
+/* Ludo */
+.ludo { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: none; text-align: left; margin: 12px 0 4px; padding: 0 74px 0 0; cursor: pointer; }
+.ludo img { height: 76px; } .ludo span { background: var(--panel); border: 1px solid rgba(127,127,127,.4); border-radius: 4px 16px 16px 16px; padding: 9px 12px; font-size: 14px; font-weight: 600; }
+.ludo-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; } .ludo-head img { height: 104px; }
+
+/* Fête et trophées */
+.party { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.72); overflow-y: auto; display: flex; }
+.party-in { margin: auto; padding: 30px 24px; width: 100%; max-width: 430px; text-align: center; } .party-in > img { height: 170px; }
+.jump { animation: jump .23s ease-out 8 alternate; } @keyframes jump { to { transform: translateY(-34px); } }
+.party-card { position: relative; background: linear-gradient(var(--panel), var(--panel)), var(--bgs); border: 2px solid var(--a1); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.party-top { font-size: 20px; font-weight: 900; } .party-title { font-size: 20px; font-weight: 800; overflow-wrap: anywhere; }
+.party-set { width: 100%; margin-top: 10px; text-align: left; } .party-card .progress { width: 100%; } .party-bar { transition: width .9s ease-out; }
+.party-btns { justify-content: center; margin-top: 12px; }
+.confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 61; }
+.medals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 8px; text-align: center; } .mt { font-size: 12px; margin-top: 5px; line-height: 1.25; } .won .mt { font-weight: 800; } .todo { color: var(--muted); } .mv { font-size: 11px; }
+.medal { width: 66px; height: 66px; margin: 0 auto; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; border: 2.5px solid; } .medal.big { width: 92px; height: 92px; font-size: 40px; border-width: 4px; }
+.medal.bronze { background: linear-gradient(135deg, #FFD8B0, #CD7F32, #7A4512); border-color: #7A4512; } .medal.silver { background: linear-gradient(135deg, #fff, #C9D1D9, #7D8590); border-color: #7D8590; } .medal.gold { background: linear-gradient(135deg, #FFF3B0, #F5C518, #A87B00); border-color: #A87B00; }
+.medal.lock { background: var(--chip); border-color: rgba(127,127,127,.3); } .medal.lock span { opacity: .35; filter: grayscale(1); }
+.progress.thin { height: 5px; margin: 5px 6px 2px; }
+
+/* Filtres */
+.fpart { margin-bottom: 14px; } .fpart .chips, .fpart .row { margin-top: 6px; } .sheet h2.grow { margin: 0 0 10px; }
+.sticky-btn { position: sticky; bottom: 0; padding: 15px; }
+
+/* Rafale */
+.burst-cam { position: sticky; top: calc(env(safe-area-inset-top) + 58px); z-index: 7; height: 230px; border-radius: 16px; overflow: hidden; background: #000; margin-bottom: 10px; }
+.burst-cam video { width: 100%; height: 100%; object-fit: cover; } .burst-cam span { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); background: rgba(0,0,0,.65); color: #fff; border-radius: 99px; padding: 6px 14px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.nocam { color: #fff; padding: 24px; } .burst-row { cursor: default; } .burst-row input { width: 24px; height: 24px; flex: none; accent-color: var(--a1); } .burst-row .grow, .burst-row .cover { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .jump { animation: none; } }
+
+/* MAJ 3 : suppression multiple */
+.item.sel, .tile-game.sel { outline: 3px solid var(--a3); outline-offset: -3px; }
+.item.sel::before { content: '✅'; margin-right: 6px; }
+.tile-game.sel { position: relative; }
+.tile-game.sel::after { content: '✅'; position: absolute; top: 4px; right: 6px; font-size: 20px; }
+.selbar { border: 1.5px solid var(--a3); }
+
+/* MAJ 3 : rubriques des Réglages, qui s'ouvrent comme l'aide */
+.rub > summary { list-style: none; cursor: pointer; display: block; position: relative; padding-right: 26px; }
+.rub > summary::-webkit-details-marker { display: none; }
+.rub > summary::after { content: '▼'; position: absolute; right: 2px; top: 4px; color: var(--a2); font-size: 14px; }
+.rub[open] > summary::after { content: '▲'; }
+.rub[open] > summary .sub { display: none; }
+.rub[open] > summary .title { color: var(--a1); }
+.rub-body { margin-top: 10px; }
+
+/* Thème Ludo sur un écran large (ordinateur, tablette couchée) : le décor de jungle de Bananou */
+@media (min-aspect-ratio: 1/1) { :root[data-theme="ludo"] { --bgimg: url('../img/bg_ludo_large.jpg'); } }
